@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block body %}
+<form method="post" autocomplete="off" data-example="{{ example }}">
+  <section>
+    <div class="label"><span aria-hidden="true">▦</span> NUMBER PUZZLES</div>
+    <h1>Sudoku Solver</h1>
+    <p>Enter the digits you know and leave the rest blank. Use the arrow keys to move between cells.</p>
+    <div class="actions">
+      <button type="submit">Solve puzzle</button>
+      <button type="button" id="example">Try example</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <p role="status" class="{{ 'success' if answer else 'error' }}">{{ message }}</p>
+  </section>
+  <div class="board" role="group" aria-label="Sudoku grid">
+    {% for i in range(81) %}
+      {% set clue = grid[i] if grid[i] != '.' else '' %}
+      {% set filled = answer and not clue %}
+      <input name="{{ i }}" aria-label="Row {{ i // 9 + 1 }}, column {{ i % 9 + 1 }}"
+             inputmode="numeric" pattern="[1-9]" maxlength="1" data-clue="{{ clue }}"
+             value="{{ answer[i] if filled else clue }}"
+             {% if filled %}class="filled"{% endif %}
+             {% if i in errors %}aria-invalid="true"{% endif %}>
+    {% endfor %}
+  </div>
+</form>
+{% endblock %}

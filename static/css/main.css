@@ -1,0 +1,72 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f8f6ef;
+  color: #192f31;
+  font: 17px/1.55 system-ui, sans-serif;
+}
+main { min-height: 100svh; display: grid; place-items: center; padding: 32px 4vw; }
+form {
+  width: min(100%, 1050px);
+  display: grid;
+  grid-template-columns: 1fr 1.16fr;
+  align-items: center;
+  gap: 6vw;
+}
+.label { font-size: 12px; letter-spacing: .18em; font-weight: 750; color: #116957; }
+.label span { font-size: 24px; vertical-align: middle; }
+h1 { font: bold clamp(42px, 5vw, 70px)/1.1 Georgia, serif; letter-spacing: -.055em; margin: 16px 0; }
+p { max-width: 39ch; color: #495d5d; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+button {
+  border: 1px solid #9dafa7;
+  background: transparent;
+  border-radius: 9px;
+  padding: 13px 16px;
+  font: 600 15px system-ui;
+  color: inherit;
+  cursor: pointer;
+}
+button[type=submit] { background: #106853; color: white; border-color: #106853; }
+#clear { border-color: transparent; text-decoration: underline; }
+button:hover { box-shadow: 0 0 0 2px #106853; }
+.error { color: #a22a21; }
+.success, .filled { color: #087153; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid;
+  box-shadow: 6px 7px #dbded2;
+}
+input {
+  border: 0;
+  border-right: 1px solid #b6c3bf;
+  border-bottom: 1px solid #b6c3bf;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  text-align: center;
+  font: 600 clamp(18px, 3vw, 30px) system-ui;
+  background: white;
+  color: inherit;
+  caret-color: transparent;
+}
+input:nth-child(3n) { border-right: 2px solid #192f31; }
+input:nth-child(9n) { border-right: none; }
+input:nth-child(n+19):nth-child(-n+27), input:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid #192f31; }
+input:nth-child(n+73) { border-bottom: none; }
+.filled { background: #edf8f0; font-weight: 400; }
+input:focus { outline: 3px solid #167461; outline-offset: -3px; background: #d9f2e9; }
+[aria-invalid] { color: #ac2517; background: #ffe2d9; text-decoration: underline; }
+@media (max-width: 800px) {
+  form { grid-template-columns: 1fr; gap: 16px; width: min(92vw, 480px); }
+  main { padding-block: 18px; }
+  h1, p, .actions { margin: 8px 0; }
+  p { font-size: 15px; }
+  button { font-size: 14px; padding: 12px 9px; }
+}
