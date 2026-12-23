@@ -1,53 +1,53 @@
 # Sudoku Solver
 
-A Flask app for standard 9×9 Sudoku. Enter the known digits, leave empty cells blank and choose **Solve puzzle**. To see it in action, choose **Try example** first.
+Enter a Sudoku puzzle and click **Solve puzzle** to fill in the blanks. To try it without typing in a whole puzzle, click **Try example** first.
 
-- The board marks repeated digits in a row, column or 3×3 box.
-- Green digits show one possible solution. Editing a cell removes the generated digits and keeps your clues.
-- Use the arrow keys to navigate, Backspace to erase a digit and **Clear** to reset the board.
-- Solving runs on the server. The app does not save puzzles or require a database. Keep JavaScript enabled for the interactive controls.
+The numbers you entered stay dark. The solver's answers appear in green. If you spot a typo, edit the cell and the green answers will disappear so you can solve again. **Clear** empties the board.
 
-## Run locally
+## Run it locally
 
-Tested with Python 3.12. From the repository root, create a virtual environment.
+Clone the repository and open the project folder. These commands use Python 3.12 and PowerShell on Windows.
 
-```sh
-python -m venv .venv
+```powershell
+git clone https://github.com/Dhruvgar2043/Sudoku-Solver.git
+cd Sudoku-Solver
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-Activate it with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS and Linux. Then run
+On macOS or Linux, run these commands from the project folder after cloning.
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest -v
 python app.py
 ```
 
-Open [localhost on port 5000](http://127.0.0.1:5000/). Press Ctrl+C in the terminal to stop the development server.
+Open [localhost:5000](http://127.0.0.1:5000/) in your browser. Press Ctrl+C in the terminal to stop the server.
 
-## How solving works
+## How it works
 
-[solver.py](solver.py) models Sudoku as an exact cover problem. Each move occupies a cell and places a digit in its row, column and box. The search picks the constraint with the fewest choices, tries a move, and backtracks if a later constraint has no choices.
+[app.py](app.py) handles two requests at the same address. A GET displays the empty board. A POST reads the 81 cells, checks the entries and sends the puzzle to [solver.py](solver.py). The app keeps no puzzle history and needs no database.
 
-The solver stops at the first solution. A sparse puzzle may have several. A limit of 50,000 search nodes bounds the work per request. Reaching that limit leaves the result unknown. The app reports this separately from an impossible puzzle.
+The solver reads the board from left to right, one row at a time. A dot means a blank. For example, the first row of the sample puzzle starts as `53..7....` and solves to `534678912`.
 
-[app.py](app.py) validates submissions and renders the board. [test_sudoku.py](test_sudoku.py) checks the solver, forms, error messages and static assets.
+Each placement has to satisfy four rules. It must fill an empty cell and use the digit exactly once in its row, column and 3×3 box. The solver uses Algorithm X to pick the rule with the fewest remaining options. If a choice leads to a dead end, it undoes that choice and tries another.
 
-## Publish a free demo on Render
+The solver returns the first solution it finds. A puzzle may have more than one. If the search reaches its limit of 50,000 nodes, the app says so and leaves the puzzle open for editing.
 
-1. Use a branch containing [render.yaml](render.yaml). After merging the changes, use `main`.
-2. Sign in to the [Render dashboard](https://dashboard.render.com/), choose **New → Blueprint**, and connect this GitHub repository.
-3. Select the branch and review the proposed resources. Confirm one **Free** web service and no database, then deploy.
-4. Open the assigned `onrender.com` URL. Try the example, solve it, and check that the first row reads `534678912`. Add the verified URL to the GitHub repository's About section.
+## Tests
 
-For manual setup, choose **New → Web Service**, Python 3 and the Free instance. Leave the root directory blank. Use the build and start commands from [render.yaml](render.yaml). The build runs the tests before deployment. Gunicorn serves Flask on Render's assigned port.
+Run the [test suite](test_sudoku.py) from the project folder.
 
-The [free plan](https://render.com/docs/free) sleeps after 15 idle minutes and can take about a minute to wake. The workspace shares 750 free instance hours per month. Check usage if hosting other projects. See the [Flask guide](https://render.com/docs/deploy-flask) and [Blueprint guide](https://render.com/docs/infrastructure-as-code).
+- Windows PowerShell — `.\.venv\Scripts\python.exe -m unittest -v`
+- macOS or Linux with the virtual environment active — `python -m unittest -v`
 
-## Suggested additions, in priority order
+The tests cover known solutions, conflicting clues, impossible puzzles, invalid submissions and the search limit.
 
-1. **Check uniqueness** by continuing until a second solution is found or the remaining search is exhausted.
-2. **Paste a puzzle** as an 81-character string, accepting dots or zeros for blanks.
-3. **Add hints** that explain one logical move at a time.
-4. **Automate browser tests** for keyboard navigation, narrow screens and editing a solved board.
-5. **Save progress locally** with an explicit option to forget the puzzle.
+## Hosting on Render
+
+In the [Render dashboard](https://dashboard.render.com/), choose **New → Blueprint** and connect this repository on `main`. Review the single free web service defined in [render.yaml](render.yaml) before deploying.
+
+The build installs the dependencies and runs the tests. Gunicorn then serves the Flask app. Open the URL Render assigns and solve the example to check the deployment. The [free service](https://render.com/docs/free) may take a minute to wake up after a period of inactivity.
